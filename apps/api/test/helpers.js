@@ -14,6 +14,16 @@ export async function stopDb() {
   await mongod?.stop();
 }
 
+// Logs in as one of the demo accounts and returns the "Bearer ..." header value.
+export async function tokenFor(app, role) {
+  const request = (await import("supertest")).default;
+  const { DEMO_USERS, ensureDemoUsers } = await import("../src/modules/users/demo-users.js");
+  await ensureDemoUsers();
+  const u = DEMO_USERS.find((d) => d.role === role);
+  const res = await request(app).post("/api/v1/auth/login").send({ email: u.email, password: u.password });
+  return `Bearer ${res.body.data.token}`;
+}
+
 export async function clearDb() {
   const collections = await mongoose.connection.db.collections();
   await Promise.all(collections.map((c) => c.deleteMany({})));
