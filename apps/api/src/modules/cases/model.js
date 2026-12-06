@@ -13,6 +13,10 @@ const caseSchema = new mongoose.Schema(
     summary: String,
     source: { type: String, enum: ["auto", "manual"], default: "manual" },
     createdBy: String,
+    // filled by the decision engine after an investigation
+    decision: { type: Object, default: null }, // { outcome, requiresApproval, ruleId, ruleVersion, reasons, decidedAt }
+    approval: { type: Object, default: null }, // { approved, by, comment, at }
+    resolution: { type: String, default: null }, // what the simulated action did
   },
   { timestamps: true },
 );

@@ -15,6 +15,9 @@ import { Case } from "../apps/api/src/modules/cases/model.js";
 import { Event } from "../apps/api/src/events/model.js";
 import { AuditEntry } from "../apps/api/src/modules/audit/model.js";
 import { ensureDemoUsers } from "../apps/api/src/modules/users/demo-users.js";
+import { Rule } from "../apps/api/src/modules/rules/model.js";
+import { Investigation } from "../apps/api/src/agent/model.js";
+import { ensureDefaultRules } from "../apps/api/src/decision/default-rules.js";
 import { computeRisk } from "../apps/api/src/scoring/score.js";
 import { audit } from "../apps/api/src/security/audit.js";
 import { makeRandom, makeCustomers, normalHistory } from "./lib/synthetic.js";
@@ -29,11 +32,18 @@ const now = Date.now();
 function takeover(c, at) {
   const d = new Date(at);
   d.setUTCHours(20, r.int(0, 59)); // ~02:00 IST
-  return [{
-    customerId: c.customerId, amount: c.avgAmount * r.int(8, 15), channel: "NETBANKING",
-    beneficiaryId: `BEN-ATO-${r.int(1000, 9999)}`, deviceId: `DEV-ATO-${r.int(100, 999)}`,
-    ip: `103.21.${r.int(0, 255)}.${r.int(1, 254)}`, ipCity: "Kolkata", timestamp: d,
-  }];
+  return [
+    {
+      customerId: c.customerId,
+      amount: c.avgAmount * r.int(8, 15),
+      channel: "NETBANKING",
+      beneficiaryId: `BEN-ATO-${r.int(1000, 9999)}`,
+      deviceId: `DEV-ATO-${r.int(100, 999)}`,
+      ip: `103.21.${r.int(0, 255)}.${r.int(1, 254)}`,
+      ipCity: "Kolkata",
+      timestamp: d,
+    },
+  ];
 }
 
 // Mule: money comes in from many people and leaves fast, in many small hops to new payees.
@@ -42,9 +52,13 @@ function mule(c, at) {
   const start = new Date(at);
   start.setUTCHours(r.int(4, 14), 0);
   return Array.from({ length: 5 }, (_, i) => ({
-    customerId: c.customerId, amount: r.int(9000, 19000), channel: "UPI",
-    beneficiaryId: `BEN-MULE-${r.int(1000, 9999)}`, deviceId: c.devices[0],
-    ip: `157.32.${r.int(0, 255)}.${r.int(1, 254)}`, ipCity: "Dhanbad",
+    customerId: c.customerId,
+    amount: r.int(9000, 19000),
+    channel: "UPI",
+    beneficiaryId: `BEN-MULE-${r.int(1000, 9999)}`,
+    deviceId: c.devices[0],
+    ip: `157.32.${r.int(0, 255)}.${r.int(1, 254)}`,
+    ipCity: "Dhanbad",
     note: i === 0 ? "received from friends, sending ahead" : undefined,
     timestamp: new Date(start.getTime() + i * 90 * 1000),
   }));
@@ -54,25 +68,36 @@ function mule(c, at) {
 function beneficiaryFraud(c, at) {
   const d = new Date(at);
   d.setUTCHours(r.int(5, 10), r.int(0, 59));
-  return [{
-    customerId: c.customerId, amount: c.avgAmount * r.int(5, 9), channel: "NETBANKING",
-    beneficiaryId: `BEN-VND-${r.int(1000, 9999)}`, deviceId: c.devices[0],
-    ip: `49.36.${r.int(0, 255)}.${r.int(1, 254)}`, ipCity: c.homeCity,
-    note: "Vendor invoice, new bank account as per their email", timestamp: d,
-  }];
+  return [
+    {
+      customerId: c.customerId,
+      amount: c.avgAmount * r.int(5, 9),
+      channel: "NETBANKING",
+      beneficiaryId: `BEN-VND-${r.int(1000, 9999)}`,
+      deviceId: c.devices[0],
+      ip: `49.36.${r.int(0, 255)}.${r.int(1, 254)}`,
+      ipCity: c.homeCity,
+      note: "Vendor invoice, new bank account as per their email",
+      timestamp: d,
+    },
+  ];
 }
 
 async function main() {
   await connectDB(config.MONGO_URI);
   console.log(`seeding ${mongoose.connection.name} ...`);
 
-  await Promise.all([Customer, Transaction, Case, Event, AuditEntry].map((M) => M.deleteMany({})));
+  await Promise.all(
+    [Customer, Transaction, Case, Event, AuditEntry, Rule, Investigation].map((M) => M.deleteMany({})),
+  );
   await mongoose.connection.collection("labels").deleteMany({});
   await ensureDemoUsers();
+  await ensureDefaultRules();
 
   const customers = makeCustomers(50, r);
   // mule accounts are typically young, low-balance student accounts
-  for (const i of [3, 25]) Object.assign(customers[i], { segment: "student", avgAmount: 1500, accountAgeDays: 45 });
+  for (const i of [3, 25])
+    Object.assign(customers[i], { segment: "student", avgAmount: 1500, accountAgeDays: 45 });
   await Customer.insertMany(customers);
 
   // ordinary history for everyone, planted patterns for a few
@@ -127,13 +152,24 @@ async function main() {
   await Transaction.insertMany(txns);
   await Case.insertMany(cases);
   await mongoose.connection.collection("labels").insertMany(labels);
-  await audit.log({ actor: "seed", action: "system.seeded", entityType: "system", details: { customers: customers.length, transactions: txns.length, cases: cases.length } });
+  await audit.log({
+    actor: "seed",
+    action: "system.seeded",
+    entityType: "system",
+    details: { customers: customers.length, transactions: txns.length, cases: cases.length },
+  });
 
-  console.log(`customers ${customers.length}, transactions ${txns.length}, flagged ${txns.filter((t) => t.flagged).length}, cases ${cases.length}`);
+  console.log(
+    `customers ${customers.length}, transactions ${txns.length}, flagged ${txns.filter((t) => t.flagged).length}, cases ${cases.length}`,
+  );
   for (const pattern of new Set(labels.map((l) => l.pattern))) {
-    const scores = labels.filter((l) => l.pattern === pattern).map((l) => txns.find((t) => t._id.equals(l.txnId)));
+    const scores = labels
+      .filter((l) => l.pattern === pattern)
+      .map((l) => txns.find((t) => t._id.equals(l.txnId)));
     const caught = scores.filter((t) => t.flagged).length;
-    console.log(`  ${pattern}: ${caught}/${scores.length} flagged, risk ${scores.map((t) => t.riskScore).join(" ")}`);
+    console.log(
+      `  ${pattern}: ${caught}/${scores.length} flagged, risk ${scores.map((t) => t.riskScore).join(" ")}`,
+    );
   }
   console.log("demo logins: user@demo.bank / user123, investigator@demo.bank / invest123");
   await disconnectDB();
