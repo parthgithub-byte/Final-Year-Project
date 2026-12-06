@@ -9,6 +9,8 @@ import CaseDetail from "./pages/CaseDetail.jsx";
 import Transactions, { TransactionDetail } from "./pages/Transactions.jsx";
 import Customers, { CustomerDetail } from "./pages/Customers.jsx";
 import Events from "./pages/Events.jsx";
+import Knowledge from "./pages/Knowledge.jsx";
+import Policies, { PolicyDetail } from "./pages/Policies.jsx";
 
 // Placeholder until the real pages land.
 function Soon({ title }) {
@@ -39,6 +41,16 @@ export default function App() {
         <Route path="customers" element={<Customers />} />
         <Route path="customers/:id" element={<CustomerDetail />} />
         <Route path="events" element={<Events />} />
+        <Route path="knowledge" element={<Knowledge />} />
+        <Route
+          path="policies"
+          element={
+            <RequireAuth role="investigator">
+              <Policies />
+            </RequireAuth>
+          }
+        />
+        <Route path="policies/:id" element={<PolicyDetail />} />
         <Route path="*" element={<Soon title="Not found" />} />
       </Route>
     </Routes>
