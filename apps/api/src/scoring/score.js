@@ -91,26 +91,55 @@ export async function scoreTransaction(txnId) {
     "scoring",
   );
 
-  if (txn.flagged) {
-    const doc = await Case.create({
-      customerId: txn.customerId,
-      transactionIds: [txn._id],
-      riskScore: risk.riskScore,
-      priority: risk.riskScore >= 0.85 ? "high" : "medium",
-      source: "auto",
-      createdBy: "scoring",
-      summary: `Auto-created: risk ${risk.riskScore} (rules ${risk.ruleScore}, anomaly ${risk.anomalyScore ?? "n/a"}). Flags: ${risk.flags.join(", ") || "none"}.`,
-    });
-    txn.caseId = doc._id;
+  if (!txn.flagged) return txn;
+
+  // A burst of flagged payments (e.g. a mule's outflows) belongs in one case, not five:
+  // attach to the customer's open auto-case from the last 24h if there is one.
+  const open = await Case.findOne({
+    customerId: txn.customerId,
+    source: "auto",
+    status: "open",
+    createdAt: { $gte: new Date(Date.now() - 24 * 3600 * 1000) },
+  });
+  if (open) {
+    open.transactionIds.push(txn._id);
+    open.riskScore = Math.max(open.riskScore, risk.riskScore);
+    if (open.riskScore >= 0.85) open.priority = "high";
+    await open.save();
+    txn.caseId = open._id;
     await txn.save();
-    await publish(EVENT_TYPES.CASE_CREATED, { caseId: String(doc._id), ref: doc.ref, txnId: String(txn._id), riskScore: risk.riskScore }, "scoring");
     await audit.log({
       actor: "scoring",
-      action: "case.created",
+      action: "case.updated",
       entityType: "case",
-      entityId: doc._id,
-      details: { ref: doc.ref, source: "auto", txnId: String(txn._id), riskScore: risk.riskScore },
+      entityId: open._id,
+      details: { ref: open.ref, addedTxnId: String(txn._id), riskScore: risk.riskScore },
     });
+    return txn;
   }
+
+  const doc = await Case.create({
+    customerId: txn.customerId,
+    transactionIds: [txn._id],
+    riskScore: risk.riskScore,
+    priority: risk.riskScore >= 0.85 ? "high" : "medium",
+    source: "auto",
+    createdBy: "scoring",
+    summary: `Auto-created: risk ${risk.riskScore} (rules ${risk.ruleScore}, anomaly ${risk.anomalyScore ?? "n/a"}). Flags: ${risk.flags.join(", ") || "none"}.`,
+  });
+  txn.caseId = doc._id;
+  await txn.save();
+  await publish(
+    EVENT_TYPES.CASE_CREATED,
+    { caseId: String(doc._id), ref: doc.ref, txnId: String(txn._id), riskScore: risk.riskScore },
+    "scoring",
+  );
+  await audit.log({
+    actor: "scoring",
+    action: "case.created",
+    entityType: "case",
+    entityId: doc._id,
+    details: { ref: doc.ref, source: "auto", txnId: String(txn._id), riskScore: risk.riskScore },
+  });
   return txn;
 }
