@@ -6,6 +6,7 @@ import { transactionsRouter } from "./modules/transactions/routes.js";
 import { casesRouter } from "./modules/cases/routes.js";
 import { statsRouter } from "./modules/stats/routes.js";
 import { eventsRouter } from "./events/routes.js";
+import { policiesRouter } from "./modules/policies/routes.js";
 
 export const apiRouter = Router();
 
@@ -15,4 +16,5 @@ apiRouter.use("/transactions", transactionsRouter);
 apiRouter.use("/cases", casesRouter);
 apiRouter.use("/stats", statsRouter);
 apiRouter.use("/events", eventsRouter);
+apiRouter.use("/policies", policiesRouter);
 apiRouter.use("/audit", auditRouter);

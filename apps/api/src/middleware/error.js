@@ -25,8 +25,11 @@ export function errorHandler(err, req, res, next) {
   if (err.code === 11000) {
     return res.status(409).json({ error: { code: "CONFLICT", message: "Already exists", details: err.keyValue } });
   }
-  if (err.type === "entity.too.large") {
-    return res.status(413).json({ error: { code: "TOO_LARGE", message: "Request body too large" } });
+  if (err.type === "entity.too.large" || err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({ error: { code: "TOO_LARGE", message: "Request or file too large" } });
+  }
+  if (err.name === "MulterError") {
+    return res.status(400).json({ error: { code: "VALIDATION", message: err.message } });
   }
 
   const status = err.status || 500;
