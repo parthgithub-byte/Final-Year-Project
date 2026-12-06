@@ -1,0 +1,9 @@
+# One owner per area (see TEAM_RESPONSIBILITIES.md). Ask the owner before changing their folder.
+# Replace the default owner on each area with that member's GitHub username once everyone is added.
+
+*                               @parthgithub-byte
+
+# P1 Parth Pakhare   - apps/api/src/{app,server,config}.js, events/, scoring/, modules/{cases,customers,transactions}/, packages/shared/, scripts/seed.js, scripts/simulator.js
+# P2 Soham Sadakal   - apps/api/src/rag/, modules/policies/, scripts/kb-seed/, scripts/eval-rag.js
+# P3 Kaushal Pokarne - apps/api/src/agent/, apps/web/src/components/investigate/
+# P4 Omkar Shelar    - apps/api/src/{decision,security,middleware}/, .github/, .env.example

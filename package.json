@@ -2,21 +2,30 @@
   "name": "fraud-agentic-rag",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
-  "workspaces": ["apps/*", "packages/*"],
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev:infra": "docker compose up -d",
     "dev:api": "npm run dev -w @fraud/api",
     "dev:web": "npm run dev -w @fraud/web",
-    "seed": "node scripts/seed.js",
-    "simulate": "node scripts/simulator.js",
-    "eval:rag": "node scripts/eval-rag.js",
+    "seed": "node --env-file=.env scripts/seed.js",
+    "seed:kb": "node --env-file=.env scripts/seed-kb.js",
+    "train:iforest": "node scripts/train-iforest.js",
+    "simulate": "node --env-file=.env scripts/simulator.js",
+    "eval:rag": "node --env-file=.env scripts/eval-rag.js",
     "test": "npm test --workspaces --if-present",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "format": "prettier --write ."
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "eslint": "^9.0.0",
-    "globals": "^15.0.0"
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^15.0.0",
+    "prettier": "^3.3.0"
   }
 }
