@@ -7,6 +7,7 @@ import { casesRouter } from "./modules/cases/routes.js";
 import { statsRouter } from "./modules/stats/routes.js";
 import { eventsRouter } from "./events/routes.js";
 import { policiesRouter } from "./modules/policies/routes.js";
+import { kbRouter } from "./modules/policies/kb-routes.js";
 
 export const apiRouter = Router();
 
@@ -17,4 +18,5 @@ apiRouter.use("/cases", casesRouter);
 apiRouter.use("/stats", statsRouter);
 apiRouter.use("/events", eventsRouter);
 apiRouter.use("/policies", policiesRouter);
+apiRouter.use("/kb", kbRouter);
 apiRouter.use("/audit", auditRouter);
