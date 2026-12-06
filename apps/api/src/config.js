@@ -16,6 +16,7 @@ const Env = z.object({
     .default("false")
     .transform((v) => v === "true"),
   EMBEDDING_MODEL: z.string().default("Xenova/all-MiniLM-L6-v2"),
+  EMBEDDINGS: z.enum(["local", "hash"]).default("local"), // hash = offline test embeddings
   AGENT_MAX_STEPS: z.coerce.number().int().positive().default(6),
   RISK_THRESHOLD: z.coerce.number().min(0).max(1).default(0.7),
 });
