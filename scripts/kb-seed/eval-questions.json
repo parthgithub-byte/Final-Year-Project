@@ -1,0 +1,22 @@
+[
+{"q":"What is the cooling period after a new device is registered and what daily limit applies?","file":"policy-cooling-period.md","phrase":"Daily transfer limit reduced to INR 25,000"},
+{"q":"POL-01: who can close an alert with risk score 70 or above?","file":"policy-escalation-matrix.md","phrase":"Close alert, risk score 70 or above"},
+{"q":"How many points does the odd hour rule add to the risk score?","file":"guidance-risk-scoring.md","phrase":"Transaction between 00:00 and 05:00 IST"},
+{"q":"Which scam makes people believe entering their PIN will let them receive money?","file":"guidance-upi-collect-request.md","phrase":"approving a collect request sends money out"},
+{"q":"How long are suspicious transaction reports and working papers kept?","file":"policy-record-retention-audit.md","phrase":"10 years from filing"},
+{"q":"Which number should be called when a SIM swap is suspected?","file":"typology-sim-swap.md","phrase":"Never read case details to a person who answers on a number that has just been swapped"},
+{"q":"What does a mule account typically look like in terms of credits and outflow?","file":"typology-mule-accounts.md","phrase":"many small credits followed by fast outflow"},
+{"q":"What velocity threshold fires within 10 minutes?","file":"sop-velocity-checks.md","phrase":"3 or more outgoing transactions, or total outgoing above INR 75,000"},
+{"q":"How should account numbers be masked in case notes?","file":"policy-data-privacy-pii.md","phrase":"XXXXXXXX1234"},
+{"q":"What is the maximum time a hold can stay without a decision before it escalates?","file":"sop-transaction-hold.md","phrase":"A hold with no decision after 4 business hours is escalated automatically to the shift lead"},
+{"q":"How is a high-value transfer defined relative to what the customer normally sends?","file":"policy-high-value-transfer.md","phrase":"at least 5 times the customer's 90-day average"},
+{"q":"Which past case involved a landlord payment on salary day that was released?","file":"case-cr-2025-019-salary-day-false-positive-closed.md","phrase":"Customer A, a salaried software engineer"},
+{"q":"CR-2025-021 outcome for the ring of student accounts?","file":"case-cr-2025-021-student-mule-ring-escalated.md","phrase":"Customers A, B and C used the same Android device ID"},
+{"q":"When should an investigator not use the registered mobile number for a callback?","file":"sop-customer-callback-verification.md","phrase":"changed in the last 30 days"},
+{"q":"What citation should I include when I refer to a past case in a recommendation?","file":"sop-evidence-documentation.md","phrase":"Cite past cases by case ID"},
+{"q":"Why did a business importer's 02:10 payment get closed instead of held?","file":"case-cr-2025-024-vendor-odd-hour-closed.md","phrase":"22 percent of Customer A's outgoing payments occurred between 00:00 and 05:00"},
+{"q":"Within how many days must an incident report be sent to the regulator after confirmation?","file":"guidance-regulatory-reporting.md","phrase":"Within 7 days of confirmation"},
+{"q":"What is the review window for a callback to a customer who can't be reached, and how many attempts?","file":"sop-customer-callback-verification.md","phrase":"Make 3 attempts over 4 hours"},
+{"q":"What were the red flags in the fake KYC phone call scam with remote-access apps?","file":"typology-social-engineering-vishing.md","phrase":"Fake KYC call"},
+{"q":"What is the 30-point rule about new payees?","file":"guidance-risk-scoring.md","phrase":"New beneficiary plus high amount"}
+]
