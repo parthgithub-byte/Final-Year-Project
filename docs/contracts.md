@@ -21,12 +21,13 @@ Source of truth for shapes: `packages/shared/src/index.js` (Zod). Keep this file
 | GET/POST | `/cases`, `/cases/:id` (+ PATCH, DELETE) | user | P1 | Filters `status`, `priority`, `from`, `to` |
 | GET | `/events` | user | P1 | Feed, filters `type`, `since` |
 | POST | `/cases/:id/investigate` | investigator | P3 | 202, starts the async investigation |
-| GET | `/cases/:id/investigation` | user | P3 | Status and result |
+| GET | `/cases/:id/investigation` | user | P3 | Latest run: status, step trace, assessment, decision |
+| GET | `/cases/:id/investigations` | user | P3 | All runs for the case, newest first |
 | POST | `/cases/:id/approve`, `/cases/:id/reject` | investigator | P4 | Human decision on `pending_approval` cases |
 | GET | `/policies`, `/policies/:id` | user | P2 | Files with versions |
-| POST | `/policies` (multipart `file`), `/policies/:id/version`, `/policies/:id/archive`, `/policies/:id/reindex` | investigator | P2 | File lifecycle |
+| POST | `/policies` (multipart `file`), `/policies/:id/version`, `/policies/:id/archive`, `/policies/:id/restore`, `/policies/:id/reindex` | investigator | P2 | File lifecycle |
 | GET | `/kb/search?q=&mode=hybrid\|vector\|keyword&k=` | user | P2 | Retrieval tester |
-| GET/POST | `/rules`, `/rules/:id` (PUT creates a new version) | investigator | P4 | Versioned decision rules |
+| GET/POST | `/rules` (`?all=true` adds old versions), `/rules/:ruleId` (PUT creates a new version), `/rules/:ruleId/disable` | investigator | P4 | Versioned decision rules |
 | GET | `/audit`, `/audit/verify` | investigator | P4 | Read-only log and chain check |
 | GET | `/stats` | user | P1 | Dashboard counters |
 
@@ -46,7 +47,7 @@ Source of truth for shapes: `packages/shared/src/index.js` (Zod). Keep this file
 - `publish(type, payload, source)`, `subscribe(type, handler)`: `apps/api/src/events/bus.js`
 - `scoreTransaction(txn)`: `apps/api/src/scoring/score.js`
 - `searchKb({ query, filters, k, mode })` returns `Chunk[]`: `apps/api/src/rag/search.js`
-- `investigate(caseId)`: `apps/api/src/agent/investigate.js`
-- `decide(caseDoc, assessment, rules)` returns `Decision`, a pure function: `apps/api/src/decision/decide.js`
+- `startInvestigation(caseId, actor)` returns `{ investigation, done }`, `onAssessment(fn)`: `apps/api/src/agent/investigate.js`
+- `decide(facts, rules)` returns `Decision`, a pure function; `caseFactsForRules(caseDoc, txns, assessment)` builds the facts: `apps/api/src/decision/decide.js`
 - `audit.log({ actor, action, entityType, entityId, details })`, `verifyChain()`: `apps/api/src/security/audit.js`
 - `maskPII(text, map)`, `wrapUntrusted(text, label)`: `apps/api/src/security/`
