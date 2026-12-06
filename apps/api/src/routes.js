@@ -1,9 +1,16 @@
 import { Router } from "express";
 import { authRouter } from "./modules/users/routes.js";
 import { auditRouter } from "./modules/audit/routes.js";
+import { customersRouter } from "./modules/customers/routes.js";
+import { transactionsRouter } from "./modules/transactions/routes.js";
+import { casesRouter } from "./modules/cases/routes.js";
+import { statsRouter } from "./modules/stats/routes.js";
 
-// Every module mounts its router here, so this file is the map of the whole API.
 export const apiRouter = Router();
 
 apiRouter.use("/auth", authRouter);
+apiRouter.use("/customers", customersRouter);
+apiRouter.use("/transactions", transactionsRouter);
+apiRouter.use("/cases", casesRouter);
+apiRouter.use("/stats", statsRouter);
 apiRouter.use("/audit", auditRouter);
