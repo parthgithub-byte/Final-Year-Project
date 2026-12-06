@@ -1,1 +1,62 @@
 @import "tailwindcss";
+
+/* Design tokens. Light grey canvas, near-black ink, a dark green-black band with mint
+   accents for "the machine is working" areas, and a red band for high-risk cases. */
+@theme {
+  --color-canvas: #e6e9ec;
+  --color-paper: #f1f3f5;
+  --color-ink: #16191c;
+  --color-muted: #5c636a;
+  --color-line: #c9ced3;
+  --color-band: #0e1513;
+  --color-band-2: #16201d;
+  --color-mint: #6fe3a5;
+  --color-mint-dim: #3f8f68;
+  --color-alarm: #b3241d;
+  --color-amber: #c27c0e;
+
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-mint);
+    color: var(--color-band);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@layer components {
+  /* huge, tight display heading */
+  .display {
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-muted);
+  }
+  .link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
