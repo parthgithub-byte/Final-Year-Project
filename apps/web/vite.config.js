@@ -4,5 +4,6 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5173, proxy: { "/api": { target: "http://localhost:4000", rewrite: (p) => p.replace(/^\/api/, "") } } },
+  // the API already serves everything under /api/v1, so the proxy passes paths through unchanged
+  server: { port: 5173, proxy: { "/api": "http://localhost:4000" } },
 });
