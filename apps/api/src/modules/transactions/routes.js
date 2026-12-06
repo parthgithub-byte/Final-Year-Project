@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { TransactionInput } from "@fraud/shared";
+import { TransactionInput, EVENT_TYPES } from "@fraud/shared";
+import { publish } from "../../events/bus.js";
 import { Transaction } from "./model.js";
 import { Customer } from "../customers/model.js";
 import { validate } from "../../middleware/validate.js";
@@ -39,7 +40,9 @@ transactionsRouter.post("/", validate(TransactionInput), async (req, res) => {
     entityId: txn._id,
     details: { customerId: txn.customerId, amount: txn.amount, channel: txn.channel },
   });
-  res.status(201).json({ data: txn });
+  // the scorer listens for this; by the time publish returns the txn has its risk score
+  await publish(EVENT_TYPES.TXN_CREATED, { txnId: String(txn._id), customerId: txn.customerId, amount: txn.amount });
+  res.status(201).json({ data: await Transaction.findById(txn._id) });
 });
 
 // Transactions are records of money movement, so there is no edit route, only delete for test data.

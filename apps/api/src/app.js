@@ -4,8 +4,10 @@ import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { apiRouter } from "./routes.js";
 import { errorHandler, notFound } from "./middleware/error.js";
+import { startConsumers } from "./events/consumers.js";
 
 export function createApp() {
+  startConsumers();
   const app = express();
 
   app.use(helmet());
