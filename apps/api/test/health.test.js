@@ -1,15 +1,11 @@
-import { test } from "node:test";
-import assert from "node:assert/strict";
+import { describe, it, expect } from "vitest";
+import request from "supertest";
 import { createApp } from "../src/app.js";
 
-test("GET /health returns ok", async () => {
-  const server = createApp().listen(0);
-  try {
-    const { port } = server.address();
-    const res = await fetch(`http://127.0.0.1:${port}/health`);
-    assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { status: "ok" });
-  } finally {
-    server.close();
-  }
+describe("health", () => {
+  it("GET /health returns ok", async () => {
+    const res = await request(createApp()).get("/health");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ status: "ok" });
+  });
 });
