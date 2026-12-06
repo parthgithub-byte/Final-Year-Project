@@ -4,8 +4,18 @@ import { useAuth } from "../auth.jsx";
 import { Button, Field, Input, ErrorBox } from "../components/ui.jsx";
 
 const DEMO = [
-  { label: "User", email: "user@demo.bank", password: "user123", note: "views data, records payments and cases" },
-  { label: "Investigator", email: "investigator@demo.bank", password: "invest123", note: "investigates, approves, manages policies" },
+  {
+    label: "User",
+    email: "user@demo.bank",
+    password: "user123",
+    note: "views data, records payments and cases",
+  },
+  {
+    label: "Investigator",
+    email: "investigator@demo.bank",
+    password: "invest123",
+    note: "investigates, approves, manages policies",
+  },
 ];
 
 export default function Login() {
@@ -43,8 +53,8 @@ export default function Login() {
             Desk<span className="text-mint">.</span>
           </h1>
           <p className="mt-8 max-w-md text-lg leading-snug text-[#9fb3ab]">
-            Suspicious payments become cases. An agent reads the bank&apos;s own policies and explains what it found,
-            with citations. Rules decide. People approve.
+            Suspicious payments become cases. An agent reads the bank&apos;s own policies and explains what it
+            found, with citations. Rules decide. People approve.
           </p>
         </div>
         <ol className="grid gap-2 font-mono text-xs text-[#6f8a80] sm:grid-cols-4">
