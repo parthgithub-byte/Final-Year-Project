@@ -5,7 +5,8 @@ import mongoose from "mongoose";
 let mongod;
 
 export async function startDb() {
-  mongod = await MongoMemoryServer.create();
+  // first start on a cold Windows machine can be slow
+  mongod = await MongoMemoryServer.create({ instance: { launchTimeout: 60000 } });
   await mongoose.connect(mongod.getUri());
 }
 
