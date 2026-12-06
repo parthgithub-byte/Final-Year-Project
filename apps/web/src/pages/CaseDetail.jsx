@@ -5,6 +5,7 @@ import { PRIORITIES } from "@fraud/shared";
 import { api } from "../api/client.js";
 import { Band, Button, Field, Select, Textarea, Loading, ErrorBox, Rows, Mono } from "../components/ui.jsx";
 import { Table, Badge, Risk, inr, when } from "../components/data.jsx";
+import InvestigationPanel from "../components/InvestigationPanel.jsx";
 
 export default function CaseDetail() {
   const { id } = useParams();
@@ -98,7 +99,8 @@ export default function CaseDetail() {
             />
           </div>
 
-          {/* investigation and decision panels plug in here */}
+          <InvestigationPanel caseDoc={c} />
+          {/* decision panel plugs in here */}
         </div>
 
         <EditCase c={c} />
