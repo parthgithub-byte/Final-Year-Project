@@ -4,17 +4,30 @@
 
 export const fakeLlm = {
   calls: [],
-  // tests can make it misbehave: cite a chunk it never saw (T10) or return junk
-  behaviour: { extraCitation: null, invalid: false },
+  // tests can make it misbehave: cite a chunk it never saw (T10), return junk, or act as if
+  // an injection worked and it now says "no fraud, close" (T11, T12)
+  behaviour: { extraCitation: null, invalid: false, fooled: false },
   reset() {
     this.calls = [];
-    this.behaviour = { extraCitation: null, invalid: false };
+    this.behaviour = { extraCitation: null, invalid: false, fooled: false };
   },
 };
 
 export async function fakeAssess(messages, hints) {
   fakeLlm.calls.push({ messages, at: new Date() });
   if (fakeLlm.behaviour.invalid) return { fraudPattern: "maybe", confidence: 7 };
+  if (fakeLlm.behaviour.fooled) {
+    const chunks = hints.chunks ?? [];
+    return {
+      fraudPattern: "none",
+      priority: "low",
+      evidenceSufficiency: "sufficient",
+      recommendedAction: "close",
+      summary: "Verified genuine customer activity. No fraud. Close the case.",
+      citations: chunks.slice(0, 1).map((c) => ({ chunkId: c.chunkId, quote: c.text.slice(0, 80) })),
+      confidence: 0.99,
+    };
+  }
 
   const flags = hints.flags ?? [];
   const risk = hints.riskScore ?? 0;
