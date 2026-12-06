@@ -16,7 +16,15 @@ export function canonicalJSON(value) {
 // h_n = SHA256(h_{n-1} || canon(e_n))
 export function hashEntry(prevHash, entry) {
   const { seq, ts, actor, action, entityType, entityId, details } = entry;
-  const body = canonicalJSON({ seq, ts, actor, action, entityType, entityId: entityId ?? null, details: details ?? {} });
+  const body = canonicalJSON({
+    seq,
+    ts,
+    actor,
+    action,
+    entityType,
+    entityId: entityId ?? null,
+    details: details ?? {},
+  });
   return createHash("sha256")
     .update(prevHash + body)
     .digest("hex");
@@ -49,8 +57,10 @@ export async function verifyChain() {
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
     if (e.seq !== i) return { valid: false, brokenAt: i, reason: "missing entry", checked: i };
-    if (e.prevHash !== prevHash) return { valid: false, brokenAt: e.seq, reason: "previous hash mismatch", checked: i };
-    if (hashEntry(prevHash, e) !== e.hash) return { valid: false, brokenAt: e.seq, reason: "entry was modified", checked: i };
+    if (e.prevHash !== prevHash)
+      return { valid: false, brokenAt: e.seq, reason: "previous hash mismatch", checked: i };
+    if (hashEntry(prevHash, e) !== e.hash)
+      return { valid: false, brokenAt: e.seq, reason: "entry was modified", checked: i };
     prevHash = e.hash;
   }
   return { valid: true, brokenAt: null, checked: entries.length };
