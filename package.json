@@ -8,6 +8,7 @@
     "dev:api": "npm run dev -w @fraud/api",
     "dev:web": "npm run dev -w @fraud/web",
     "seed": "node --env-file=.env scripts/seed.js",
+    "train:iforest": "node scripts/train-iforest.js",
     "simulate": "node --env-file=.env scripts/simulator.js",
     "eval:rag": "node --env-file=.env scripts/eval-rag.js",
     "test": "npm test --workspaces --if-present",
