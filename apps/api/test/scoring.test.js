@@ -109,4 +109,14 @@ describe("scoring pipeline", () => {
     const types = events.body.data.map((e) => e.type);
     expect(types).toEqual(expect.arrayContaining(["txn.created", "txn.scored", "case.created"]));
   });
+
+  it("adds a follow-up flagged payment to the same open case", async () => {
+    const first = await request(app).get("/api/v1/transactions?flagged=true").set("Authorization", auth);
+    const res = await post({ amount: 90000, beneficiaryId: "BEN-Y", deviceId: "DEV-NEW2", ipCity: "Delhi", timestamp: "2026-10-01T21:05:00Z" });
+    expect(res.body.data.flagged).toBe(true);
+    expect(res.body.data.caseId).toBe(first.body.data[0].caseId);
+    const cases = await request(app).get("/api/v1/cases?customerId=C-2001").set("Authorization", auth);
+    expect(cases.body.total).toBe(1);
+    expect(cases.body.data[0].transactionIds).toHaveLength(2);
+  });
 });
