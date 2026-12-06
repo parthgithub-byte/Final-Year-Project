@@ -6,6 +6,7 @@ import { api } from "../api/client.js";
 import { Band, Button, Field, Select, Textarea, Loading, ErrorBox, Rows, Mono } from "../components/ui.jsx";
 import { Table, Badge, Risk, inr, when } from "../components/data.jsx";
 import InvestigationPanel from "../components/InvestigationPanel.jsx";
+import DecisionPanel from "../components/DecisionPanel.jsx";
 
 export default function CaseDetail() {
   const { id } = useParams();
@@ -100,7 +101,7 @@ export default function CaseDetail() {
           </div>
 
           <InvestigationPanel caseDoc={c} />
-          {/* decision panel plugs in here */}
+          <DecisionPanel caseDoc={c} />
         </div>
 
         <EditCase c={c} />
