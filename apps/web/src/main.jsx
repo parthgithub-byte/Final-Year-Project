@@ -9,7 +9,10 @@ import "./index.css";
 const queryClient = new QueryClient({
   defaultOptions: {
     // 4xx errors will not fix themselves, so only retry network/server errors once
-    queries: { retry: (n, err) => n < 1 && !(err?.status >= 400 && err?.status < 500), refetchOnWindowFocus: false },
+    queries: {
+      retry: (n, err) => n < 1 && !(err?.status >= 400 && err?.status < 500),
+      refetchOnWindowFocus: false,
+    },
   },
 });
 

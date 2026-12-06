@@ -3,6 +3,12 @@ import Layout from "./components/Layout.jsx";
 import { RequireAuth } from "./auth.jsx";
 import { PageHeader, Empty } from "./components/ui.jsx";
 import Login from "./pages/Login.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import Cases from "./pages/Cases.jsx";
+import CaseDetail from "./pages/CaseDetail.jsx";
+import Transactions, { TransactionDetail } from "./pages/Transactions.jsx";
+import Customers, { CustomerDetail } from "./pages/Customers.jsx";
+import Events from "./pages/Events.jsx";
 
 // Placeholder until the real pages land.
 function Soon({ title }) {
@@ -25,7 +31,14 @@ export default function App() {
           </RequireAuth>
         }
       >
-        <Route index element={<Soon title="Overview" />} />
+        <Route index element={<Dashboard />} />
+        <Route path="cases" element={<Cases />} />
+        <Route path="cases/:id" element={<CaseDetail />} />
+        <Route path="transactions" element={<Transactions />} />
+        <Route path="transactions/:id" element={<TransactionDetail />} />
+        <Route path="customers" element={<Customers />} />
+        <Route path="customers/:id" element={<CustomerDetail />} />
+        <Route path="events" element={<Events />} />
         <Route path="*" element={<Soon title="Not found" />} />
       </Route>
     </Routes>

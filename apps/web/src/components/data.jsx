@@ -50,7 +50,11 @@ export function Pagination({ page, limit, total, onPage }) {
         <button className="link disabled:opacity-30" disabled={page <= 1} onClick={() => onPage(page - 1)}>
           ← prev
         </button>
-        <button className="link disabled:opacity-30" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+        <button
+          className="link disabled:opacity-30"
+          disabled={page >= pages}
+          onClick={() => onPage(page + 1)}
+        >
           next →
         </button>
       </div>
@@ -106,7 +110,12 @@ export function inr(n) {
 
 export function when(d) {
   if (!d) return "—";
-  return new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(d).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export function ago(d) {

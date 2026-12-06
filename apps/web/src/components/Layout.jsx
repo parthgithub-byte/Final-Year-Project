@@ -36,7 +36,9 @@ export default function Layout() {
                 end={n.end}
                 className={({ isActive }) =>
                   `${n.investigator ? "font-mono text-xs" : ""} ${
-                    isActive ? "font-semibold text-ink underline decoration-2 underline-offset-[6px]" : "text-muted hover:text-ink"
+                    isActive
+                      ? "font-semibold text-ink underline decoration-2 underline-offset-[6px]"
+                      : "text-muted hover:text-ink"
                   }`
                 }
               >
@@ -48,7 +50,9 @@ export default function Layout() {
             <div className="flex items-center gap-3 text-sm">
               <span className="text-right leading-tight">
                 <span className="block font-semibold">{user.name}</span>
-                <span className={`font-mono text-[0.68rem] uppercase ${isInvestigator ? "text-mint-dim" : "text-muted"}`}>
+                <span
+                  className={`font-mono text-[0.68rem] uppercase ${isInvestigator ? "text-mint-dim" : "text-muted"}`}
+                >
                   {user.role}
                 </span>
               </span>
