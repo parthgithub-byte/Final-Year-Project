@@ -19,6 +19,7 @@ import {
   Mono,
 } from "../components/ui.jsx";
 import { Table, Pagination, Badge, Risk, inr, when } from "../components/data.jsx";
+import { CustomerInput, useCustomers, resolveCustomerId } from "../components/CustomerInput.jsx";
 
 export default function Transactions() {
   const { filters, page, set } = useFilters();
@@ -130,10 +131,14 @@ function NewTransaction() {
     ipCity: "",
     note: "",
   });
+  const { data: customers } = useCustomers();
+  const customerId = resolveCustomerId(form.customerId, customers);
+  const customer = customers?.find((c) => c.customerId === customerId);
   const create = useMutation({
     mutationFn: () =>
       api.post("/transactions", {
         ...form,
+        customerId,
         amount: Number(form.amount),
         ipCity: form.ipCity || undefined,
         note: form.note || undefined,
@@ -153,8 +158,11 @@ function NewTransaction() {
       }}
       className="grid gap-4 border border-ink bg-paper p-6 md:grid-cols-4"
     >
-      <Field label="Customer id">
-        <Input required value={form.customerId} onChange={on("customerId")} placeholder="C-1001" />
+      <Field
+        label="Customer"
+        hint={customer ? `${customer.name} · ${customer.homeCity}` : "pick from the list"}
+      >
+        <CustomerInput required value={form.customerId} onChange={on("customerId")} customers={customers} />
       </Field>
       <Field label="Amount (INR)">
         <Input required type="number" min="1" value={form.amount} onChange={on("amount")} />
@@ -163,10 +171,32 @@ function NewTransaction() {
         <Select value={form.channel} onChange={on("channel")} options={CHANNELS} />
       </Field>
       <Field label="Beneficiary">
-        <Input required value={form.beneficiaryId} onChange={on("beneficiaryId")} placeholder="BEN-1001-1" />
+        <Input
+          required
+          list="beneficiary-options"
+          value={form.beneficiaryId}
+          onChange={on("beneficiaryId")}
+          placeholder="BEN-1001-1"
+        />
+        <datalist id="beneficiary-options">
+          {customer?.knownBeneficiaries.map((b) => (
+            <option key={b} value={b} />
+          ))}
+        </datalist>
       </Field>
       <Field label="Device">
-        <Input required value={form.deviceId} onChange={on("deviceId")} placeholder="DEV-1001-A" />
+        <Input
+          required
+          list="device-options"
+          value={form.deviceId}
+          onChange={on("deviceId")}
+          placeholder="DEV-1001-A"
+        />
+        <datalist id="device-options">
+          {customer?.devices.map((d) => (
+            <option key={d} value={d} />
+          ))}
+        </datalist>
       </Field>
       <Field label="IP city">
         <Input value={form.ipCity} onChange={on("ipCity")} placeholder="Pune" />
