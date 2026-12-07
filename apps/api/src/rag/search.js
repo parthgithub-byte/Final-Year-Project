@@ -14,12 +14,18 @@ const CANDIDATES = 20; // how deep each list goes before fusion
 // The active chunks (with vectors) and the keyword index are kept in memory and rebuilt
 // lazily after any ingest/archive. A few thousand chunks fit easily.
 let cache = null;
+let cacheCount = -1;
 
 export function invalidateIndex() {
   cache = null;
 }
 
 async function loadIndex() {
+  // The seed script and other API processes write chunks without calling invalidateIndex here,
+  // so a cheap count check catches a knowledge base that changed under us.
+  const count = await Chunk.countDocuments({ active: true });
+  if (cache && cacheCount !== count) cache = null;
+  cacheCount = count;
   if (!cache) {
     cache = (async () => {
       const chunks = await Chunk.find({ active: true }).select("+embedding").lean();
