@@ -9,7 +9,7 @@ import { embedOne, cosine } from "./embed.js";
 //                    BM25 live on different scales and cannot be added directly.
 
 export const RRF_K = 60;
-const CANDIDATES = 20; // how deep each list goes before fusion
+const CANDIDATES = 20; // how deep each list goes before fusion (at least k)
 
 // The active chunks (with vectors) and the keyword index are kept in memory and rebuilt
 // lazily after any ingest/archive. A few thousand chunks fit easily.
@@ -52,19 +52,19 @@ function matches(chunk, filters = {}) {
   return true;
 }
 
-async function vectorRank(index, query, filters) {
+async function vectorRank(index, query, filters, depth = CANDIDATES) {
   const q = await embedOne(query);
   return index.chunks
     .filter((c) => matches(c, filters))
     .map((c) => ({ id: c.chunkId, score: cosine(q, c.embedding) }))
     .sort((a, b) => b.score - a.score)
-    .slice(0, CANDIDATES);
+    .slice(0, depth);
 }
 
-function keywordRank(index, query, filters) {
+function keywordRank(index, query, filters, depth = CANDIDATES) {
   return index.mini
     .search(query, { filter: (r) => matches(index.byId.get(r.id), filters) })
-    .slice(0, CANDIDATES)
+    .slice(0, depth)
     .map((r) => ({ id: r.id, score: r.score }));
 }
 
@@ -89,14 +89,18 @@ export function rrf(lists, k = RRF_K) {
 export async function searchKb({ query, filters = {}, k = 5, mode = "hybrid" }) {
   if (!query?.trim()) return [];
   const index = await loadIndex();
+  const depth = Math.max(CANDIDATES, k);
 
   let ranked;
   if (mode === "vector") {
-    ranked = (await vectorRank(index, query, filters)).map((r) => ({ ...r, ranks: [1, null] }));
+    ranked = (await vectorRank(index, query, filters, depth)).map((r) => ({ ...r, ranks: [1, null] }));
   } else if (mode === "keyword") {
-    ranked = keywordRank(index, query, filters).map((r) => ({ ...r, ranks: [null, 1] }));
+    ranked = keywordRank(index, query, filters, depth).map((r) => ({ ...r, ranks: [null, 1] }));
   } else {
-    const [vec, kw] = [await vectorRank(index, query, filters), keywordRank(index, query, filters)];
+    const [vec, kw] = [
+      await vectorRank(index, query, filters, depth),
+      keywordRank(index, query, filters, depth),
+    ];
     ranked = rrf([vec.map((r) => r.id), kw.map((r) => r.id)]);
   }
 

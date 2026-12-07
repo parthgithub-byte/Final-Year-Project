@@ -29,6 +29,11 @@ const TYPES = [
   ["guidance", "Guidance"],
   ["case", "Past cases"],
 ];
+const SIZES = [
+  ["8", "Top 8"],
+  ["20", "Top 20"],
+  ["50", "Top 50"],
+];
 const EXAMPLES = [
   "cooling period after new device",
   "SOP-04 mule account steps",
@@ -50,7 +55,7 @@ export default function Knowledge() {
       <PageHeader eyebrow="What the agent can read" title="Knowledge" />
 
       <form
-        className="grid gap-3 md:grid-cols-[1fr_12rem_12rem_auto]"
+        className="grid gap-3 md:grid-cols-[1fr_12rem_12rem_8rem_auto]"
         onSubmit={(e) => {
           e.preventDefault();
           run(draft);
@@ -68,6 +73,7 @@ export default function Knowledge() {
           onChange={(e) => set({ docType: e.target.value })}
           options={TYPES}
         />
+        <Select value={filters.k ?? "8"} onChange={(e) => set({ k: e.target.value })} options={SIZES} />
         <Button>Search</Button>
       </form>
       {!filters.q && (
@@ -85,27 +91,31 @@ export default function Knowledge() {
         (filters.mode === "compare" ? (
           <div className="grid gap-6 lg:grid-cols-3">
             {["vector", "keyword", "hybrid"].map((m) => (
-              <Results key={m} q={filters.q} mode={m} docType={filters.docType} compact />
+              <Results key={m} q={filters.q} mode={m} docType={filters.docType} k={filters.k} compact />
             ))}
           </div>
         ) : (
-          <Results q={filters.q} mode={filters.mode} docType={filters.docType} />
+          <Results q={filters.q} mode={filters.mode} docType={filters.docType} k={filters.k} />
         ))}
     </div>
   );
 }
 
-function Results({ q, mode, docType, compact = false }) {
+function Results({ q, mode, docType, k = "8", compact = false }) {
   const { data, isLoading, error } = useQuery({
-    queryKey: ["kb", q, mode, docType],
-    queryFn: () => api.list(`/kb/search${qs({ q, mode, docType, k: compact ? 5 : 8 })}`),
+    queryKey: ["kb", q, mode, docType, k],
+    queryFn: () => api.list(`/kb/search${qs({ q, mode, docType, k })}`),
   });
 
   return (
     <section>
       <div className="flex items-baseline justify-between border-b border-ink pb-2">
         <h2 className="display text-2xl capitalize">{mode}</h2>
-        {data && <span className="font-mono text-xs text-muted">{data.tookMs} ms</span>}
+        {data && (
+          <span className="font-mono text-xs text-muted">
+            {data.data.length} passages · {data.tookMs} ms
+          </span>
+        )}
       </div>
       <ErrorBox error={error} />
       {isLoading && <Loading label="Searching" />}
