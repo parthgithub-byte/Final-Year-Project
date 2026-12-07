@@ -8,7 +8,7 @@ import { requireAuth } from "../../middleware/auth.js";
 const Query = z.object({
   q: z.string().trim().min(1).max(500),
   mode: z.enum(["hybrid", "vector", "keyword"]).default("hybrid"),
-  k: z.coerce.number().int().min(1).max(20).default(5),
+  k: z.coerce.number().int().min(1).max(50).default(5),
   docType: z.string().optional(),
   code: z.string().optional(),
 });
