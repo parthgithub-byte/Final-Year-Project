@@ -17,6 +17,7 @@ import {
   Mono,
 } from "../components/ui.jsx";
 import { Table, Pagination, Badge, Risk, when } from "../components/data.jsx";
+import { CustomerInput, useCustomers, resolveCustomerId } from "../components/CustomerInput.jsx";
 
 export default function Cases() {
   const { filters, page, set } = useFilters();
@@ -99,10 +100,14 @@ function NewCase({ onDone }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [form, setForm] = useState({ customerId: "", transactionIds: "", priority: "medium", summary: "" });
+  const { data: customers } = useCustomers();
+  const customerId = resolveCustomerId(form.customerId, customers);
+  const customer = customers?.find((c) => c.customerId === customerId);
   const create = useMutation({
     mutationFn: () =>
       api.post("/cases", {
         ...form,
+        customerId,
         transactionIds: form.transactionIds.split(/[\s,]+/).filter(Boolean),
       }),
     onSuccess: (doc) => {
@@ -121,8 +126,8 @@ function NewCase({ onDone }) {
       }}
       className="grid gap-4 border border-ink bg-paper p-6 md:grid-cols-3"
     >
-      <Field label="Customer id">
-        <Input required value={form.customerId} onChange={on("customerId")} placeholder="C-1001" />
+      <Field label="Customer" hint={customer ? customer.name : "pick from the list"}>
+        <CustomerInput required value={form.customerId} onChange={on("customerId")} customers={customers} />
       </Field>
       <Field label="Priority">
         <Select value={form.priority} onChange={on("priority")} options={PRIORITIES} />
